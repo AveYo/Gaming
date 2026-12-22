@@ -1,7 +1,6 @@
 @(set "0=%~f0" ') & powershell -nop -c .([scriptblock]::create((type $env:0 -raw))) %* & pause & exit /b ');.{
 
 $MouseSensitivity =  0                ## AveYo: change 1 to 20 or leave at 0 to select in settings ui
-
 if ($MouseSensitivity -eq 0) {
   start ms-settings:mousetouchpad; "AveYo: close Settings to continue ..."; gps -Name SystemSettings -ea 0 | Wait-Process
 }
@@ -17,6 +16,8 @@ $sensitivity = @{
  11 = 1.25;   12 = 1.5;   13 = 1.75; 14 = 2;   15 = 2.25; 16 = 2.5; 17 = 2.75; 18 = 3;    19 = 3.25; 20 = 3.5
 }
 [int]$speed = gpv 'HKCU:\Control Panel\Mouse' MouseSensitivity -ea 0
-"`nMouse Pointer Speed: $speed -> sensitivity: $($sensitivity[$speed])"
-800,1000,1200,1600,2400,3200 |% {"@ {2,4} dpi:`t{0,4} edpi`t{1,4} edpi +EPP" -f ($sensitivity[$speed]*$_), ($speed/10*$_), $_}
+[double]$v = [Environment]::GetEnvironmentVariable('SDL_MOUSE_RELATIVE_SPEED_SCALE'); $rs = (1,$v)[$v -ne 0]
+"`nMouse Pointer Speed: $speed -> sensitivity: $($sensitivity[$speed])  SDL relative scale: $rs"
+$DPI_switch = 400,600,800,1000,1200,1600,2400,3200
+$DPI_switch |% {"@ {2,4} dpi:`t{0,4} edpi`t{1,4} edpi +EPP" -f ($sensitivity[$speed]*$_*$rs), ($speed/10*$_*$rs), $_}
 } #Press_Enter_if_pasted_in_powershell
